@@ -1,0 +1,341 @@
+<div class="container py-4">
+  <!-- Page Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="display-5 fw-bold text-primary">
+        <i class="bi bi-bag-check"></i> Checkout
+      </h1>
+      <p class="lead text-muted">Complete your order</p>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div class="alert alert-danger alert-dismissible fade show" role="alert" *ngIf="errorMessage">
+    <i class="bi bi-exclamation-triangle-fill"></i> {{ errorMessage }}
+    <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+  </div>
+
+  <form [formGroup]="checkoutForm" (ngSubmit)="onSubmit()">
+    <div class="row">
+      <!-- Checkout Form -->
+      <div class="col-lg-8 mb-4">
+        
+        <!-- Shipping Information -->
+        <div class="card shadow-sm mb-4">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-truck"></i> Shipping Information</h5>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <!-- Full Name -->
+              <div class="col-md-6">
+                <label for="fullName" class="form-label">Full Name <span class="text-danger">*</span></label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="fullName" 
+                  formControlName="fullName"
+                  [class.is-invalid]="isFieldInvalid('fullName')"
+                  placeholder="John Doe">
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('fullName')">
+                  <div *ngIf="f['fullName'].errors?.['required']">Full name is required</div>
+                  <div *ngIf="f['fullName'].errors?.['minlength']">Name must be at least 3 characters</div>
+                </div>
+              </div>
+
+              <!-- Email -->
+              <div class="col-md-6">
+                <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+                <input 
+                  type="email" 
+                  class="form-control" 
+                  id="email" 
+                  formControlName="email"
+                  [class.is-invalid]="isFieldInvalid('email')"
+                  placeholder="john@example.com">
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('email')">
+                  <div *ngIf="f['email'].errors?.['required']">Email is required</div>
+                  <div *ngIf="f['email'].errors?.['email']">Invalid email format</div>
+                </div>
+              </div>
+
+              <!-- Phone -->
+              <div class="col-md-6">
+                <label for="phone" class="form-label">Phone <span class="text-danger">*</span></label>
+                <input 
+                  type="tel" 
+                  class="form-control" 
+                  id="phone" 
+                  formControlName="phone"
+                  [class.is-invalid]="isFieldInvalid('phone')"
+                  placeholder="1234567890">
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('phone')">
+                  <div *ngIf="f['phone'].errors?.['required']">Phone is required</div>
+                  <div *ngIf="f['phone'].errors?.['pattern']">Enter a valid 10-digit phone number</div>
+                </div>
+              </div>
+
+              <!-- Address -->
+              <div class="col-12">
+                <label for="address" class="form-label">Street Address <span class="text-danger">*</span></label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="address" 
+                  formControlName="address"
+                  [class.is-invalid]="isFieldInvalid('address')"
+                  placeholder="123 Main Street, Apt 4B">
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('address')">
+                  <div *ngIf="f['address'].errors?.['required']">Address is required</div>
+                  <div *ngIf="f['address'].errors?.['minlength']">Address must be at least 10 characters</div>
+                </div>
+              </div>
+
+              <!-- City -->
+              <div class="col-md-4">
+                <label for="city" class="form-label">City <span class="text-danger">*</span></label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="city" 
+                  formControlName="city"
+                  [class.is-invalid]="isFieldInvalid('city')"
+                  placeholder="New York">
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('city')">
+                  City is required
+                </div>
+              </div>
+
+              <!-- State -->
+              <div class="col-md-4">
+                <label for="state" class="form-label">State <span class="text-danger">*</span></label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="state" 
+                  formControlName="state"
+                  [class.is-invalid]="isFieldInvalid('state')"
+                  placeholder="NY">
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('state')">
+                  State is required
+                </div>
+              </div>
+
+              <!-- Zip Code -->
+              <div class="col-md-4">
+                <label for="zipCode" class="form-label">Zip Code <span class="text-danger">*</span></label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="zipCode" 
+                  formControlName="zipCode"
+                  [class.is-invalid]="isFieldInvalid('zipCode')"
+                  placeholder="10001">
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('zipCode')">
+                  <div *ngIf="f['zipCode'].errors?.['required']">Zip code is required</div>
+                  <div *ngIf="f['zipCode'].errors?.['pattern']">Invalid zip code format</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="card shadow-sm mb-4">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-credit-card"></i> Payment Method</h5>
+          </div>
+          <div class="card-body">
+            <!-- Payment Method Selection -->
+            <div class="row g-3 mb-3">
+              <div class="col-md-6" *ngFor="let method of paymentMethods">
+                <div class="form-check payment-option">
+                  <input 
+                    class="form-check-input" 
+                    type="radio" 
+                    [id]="method.value" 
+                    [value]="method.value"
+                    formControlName="paymentMethod">
+                  <label class="form-check-label w-100" [for]="method.value">
+                    <i [class]="'bi ' + method.icon + ' fs-4'"></i>
+                    <span class="ms-2">{{ method.label }}</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Credit Card Details (conditional) -->
+            <div *ngIf="isCreditCardPayment()">
+              <hr>
+              <div class="row g-3">
+                <!-- Card Number -->
+                <div class="col-12">
+                  <label for="cardNumber" class="form-label">Card Number <span class="text-danger">*</span></label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    id="cardNumber" 
+                    formControlName="cardNumber"
+                    [class.is-invalid]="isFieldInvalid('cardNumber')"
+                    placeholder="1234 5678 9012 3456"
+                    maxlength="16">
+                  <div class="invalid-feedback" *ngIf="isFieldInvalid('cardNumber')">
+                    <div *ngIf="f['cardNumber'].errors?.['required']">Card number is required</div>
+                    <div *ngIf="f['cardNumber'].errors?.['pattern']">Enter a valid 16-digit card number</div>
+                  </div>
+                </div>
+
+                <!-- Card Name -->
+                <div class="col-12">
+                  <label for="cardName" class="form-label">Cardholder Name <span class="text-danger">*</span></label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    id="cardName" 
+                    formControlName="cardName"
+                    [class.is-invalid]="isFieldInvalid('cardName')"
+                    placeholder="John Doe">
+                  <div class="invalid-feedback" *ngIf="isFieldInvalid('cardName')">
+                    Cardholder name is required
+                  </div>
+                </div>
+
+                <!-- Expiry Date -->
+                <div class="col-md-6">
+                  <label for="expiryDate" class="form-label">Expiry Date <span class="text-danger">*</span></label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    id="expiryDate" 
+                    formControlName="expiryDate"
+                    [class.is-invalid]="isFieldInvalid('expiryDate')"
+                    placeholder="MM/YY">
+                  <div class="invalid-feedback" *ngIf="isFieldInvalid('expiryDate')">
+                    <div *ngIf="f['expiryDate'].errors?.['required']">Expiry date is required</div>
+                    <div *ngIf="f['expiryDate'].errors?.['pattern']">Format: MM/YY</div>
+                  </div>
+                </div>
+
+                <!-- CVV -->
+                <div class="col-md-6">
+                  <label for="cvv" class="form-label">CVV <span class="text-danger">*</span></label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    id="cvv" 
+                    formControlName="cvv"
+                    [class.is-invalid]="isFieldInvalid('cvv')"
+                    placeholder="123"
+                    maxlength="4">
+                  <div class="invalid-feedback" *ngIf="isFieldInvalid('cvv')">
+                    <div *ngIf="f['cvv'].errors?.['required']">CVV is required</div>
+                    <div *ngIf="f['cvv'].errors?.['pattern']">Enter a valid 3-4 digit CVV</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cash on Delivery Note -->
+            <div *ngIf="!isCreditCardPayment()" class="alert alert-info mt-3">
+              <i class="bi bi-info-circle"></i> 
+              Payment will be collected when the order is delivered.
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Notes -->
+        <div class="card shadow-sm mb-4">
+          <div class="card-header bg-light">
+            <h6 class="mb-0"><i class="bi bi-pencil"></i> Order Notes (Optional)</h6>
+          </div>
+          <div class="card-body">
+            <textarea 
+              class="form-control" 
+              formControlName="orderNotes" 
+              rows="3"
+              placeholder="Any special instructions for your order..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="col-lg-4">
+        <div class="card shadow-sm sticky-top" style="top: 20px;">
+          <div class="card-header bg-success text-white">
+            <h5 class="mb-0">Order Summary</h5>
+          </div>
+          <div class="card-body">
+            <!-- Cart Items -->
+            <div class="mb-3">
+              <h6 class="mb-2">Items ({{ cartSummary?.totalItems }})</h6>
+              <div class="order-item mb-2" *ngFor="let item of cartItems">
+                <div class="d-flex justify-content-between">
+                  <span class="small">{{ item.productName }} × {{ item.quantity }}</span>
+                  <span class="small fw-bold">${{ item.totalPrice?.toFixed(2) }}</span>
+                </div>
+              </div>
+            </div>
+
+            <hr>
+
+            <!-- Price Breakdown -->
+            <div class="d-flex justify-content-between mb-2">
+              <span>Subtotal:</span>
+              <span class="fw-bold">${{ cartSummary?.totalAmount?.toFixed(2) }}</span>
+            </div>
+            
+            <div class="d-flex justify-content-between mb-2">
+              <span>Shipping:</span>
+              <span class="text-success fw-bold">FREE</span>
+            </div>
+            
+            <div class="d-flex justify-content-between mb-2">
+              <span>Tax (10%):</span>
+              <span class="fw-bold">${{ getTaxAmount().toFixed(2) }}</span>
+            </div>
+            
+            <hr>
+            
+            <div class="d-flex justify-content-between mb-3">
+              <span class="h5 mb-0">Total:</span>
+              <span class="h5 mb-0 text-success fw-bold">
+                ${{ getTotalWithTax().toFixed(2) }}
+              </span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-grid gap-2">
+              <button 
+                type="submit" 
+                class="btn btn-success btn-lg"
+                [disabled]="loading">
+                <span *ngIf="!loading">
+                  <i class="bi bi-check-circle"></i> Place Order
+                </span>
+                <span *ngIf="loading">
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                  Processing...
+                </span>
+              </button>
+              <button 
+                type="button" 
+                class="btn btn-outline-secondary"
+                (click)="cancelCheckout()"
+                [disabled]="loading">
+                <i class="bi bi-x-circle"></i> Cancel
+              </button>
+            </div>
+
+            <!-- Security Badge -->
+            <div class="text-center mt-3">
+              <small class="text-muted">
+                <i class="bi bi-shield-lock-fill text-success"></i>
+                Secure & Encrypted Checkout
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,228 @@
+<div class="container py-4">
+  <!-- Toast Notifications -->
+  <div class="position-fixed top-0 end-0 p-3" style="z-index: 11; top: 80px !important;">
+    <!-- Success Toast -->
+    <div class="toast align-items-center text-white bg-success border-0" role="alert" [class.show]="showSuccessToast" #successToast>
+      <div class="d-flex">
+        <div class="toast-body">
+          <i class="bi bi-check-circle-fill me-2"></i>
+          <strong>{{ toastMessage }}</strong>
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="hideToast()"></button>
+      </div>
+    </div>
+    
+    <!-- Error Toast -->
+    <div class="toast align-items-center text-white bg-danger border-0" role="alert" [class.show]="showErrorToast" #errorToast>
+      <div class="d-flex">
+        <div class="toast-body">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          <strong>{{ toastMessage }}</strong>
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="hideToast()"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="display-5 fw-bold text-primary">
+        <i class="bi bi-grid-3x3-gap"></i> Our Products
+      </h1>
+      <p class="lead text-muted">Discover our wide range of quality products</p>
+    </div>
+  </div>
+
+  <!-- Search and Filter Section -->
+  <div class="card mb-4 shadow-sm">
+    <div class="card-body">
+      <div class="row g-3">
+        <!-- Search Bar -->
+        <div class="col-md-5">
+          <div class="input-group">
+            <span class="input-group-text bg-white">
+              <i class="bi bi-search"></i>
+            </span>
+            <input 
+              type="text" 
+              class="form-control border-start-0" 
+              placeholder="Search products by name or category..."
+              [value]="searchTerm"
+              (input)="onSearchChange($any($event.target).value)">
+          </div>
+        </div>
+
+        <!-- Category Filter -->
+        <div class="col-md-4">
+          <div class="dropdown">
+            <button 
+              class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-between" 
+              type="button"
+              (click)="toggleCategoryFilter()">
+              <span>
+                <i class="bi bi-funnel"></i> 
+                Categories
+                <span class="badge bg-primary ms-2" *ngIf="selectedCategories.length > 0">
+                  {{ selectedCategories.length }}
+                </span>
+              </span>
+              <i class="bi" [ngClass]="showCategoryFilter ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+            </button>
+            <div class="dropdown-menu w-100 p-3" [class.show]="showCategoryFilter" style="max-height: 300px; overflow-y: auto;">
+              <div class="form-check" *ngFor="let category of categories">
+                <input 
+                  class="form-check-input" 
+                  type="checkbox" 
+                  [id]="'category-' + category"
+                  [checked]="isCategorySelected(category)"
+                  (change)="onCategoryChange(category, $event)">
+                <label class="form-check-label" [for]="'category-' + category">
+                  {{ category }}
+                </label>
+              </div>
+              <div *ngIf="categories.length === 0" class="text-muted small">
+                No categories available
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clear Filters Button -->
+        <div class="col-md-3">
+          <button 
+            class="btn btn-outline-secondary w-100" 
+            (click)="clearFilters()"
+            [disabled]="!searchTerm && selectedCategories.length === 0">
+            <i class="bi bi-x-circle"></i> Clear Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Results Summary -->
+      <div class="mt-3 d-flex align-items-center gap-2">
+        <small class="text-muted">
+          Showing {{ filteredProducts.length }} of {{ products.length }} products
+        </small>
+        <span *ngIf="selectedCategories.length > 0" class="text-muted">|</span>
+        <div *ngIf="selectedCategories.length > 0" class="d-flex gap-1 flex-wrap">
+          <span *ngFor="let category of selectedCategories" class="badge bg-primary">
+            {{ category }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div class="text-center py-5" *ngIf="loading">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-3 text-muted">Loading products...</p>
+  </div>
+
+  <!-- No Products Message -->
+  <div class="no-products-container text-center py-5" *ngIf="!loading && filteredProducts.length === 0">
+    <div class="no-products-icon mb-3">
+      <i class="bi bi-info-circle"></i>
+    </div>
+    <h4 class="fw-bold mb-2">No products found</h4>
+    <p class="text-muted">Try adjusting your search or filters</p>
+  </div>
+
+  <!-- Products Grid -->
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4" *ngIf="!loading && filteredProducts.length > 0">
+    <div class="col" *ngFor="let product of filteredProducts">
+      <div class="card h-100 product-card shadow-sm">
+        <!-- Product Image - Clickable -->
+        <div class="product-image-container" style="cursor: pointer;" (click)="viewProductDetails(product.productID)">
+          <img 
+            [src]="product.productUrl" 
+            class="card-img-top" 
+            [alt]="product.productName">
+        </div>
+
+        <div class="card-body d-flex flex-column">
+          <!-- Product Name - Clickable -->
+          <h5 class="card-title" style="cursor: pointer;" (click)="viewProductDetails(product.productID)">
+            {{ product.productName }}
+          </h5>
+
+          <!-- Price -->
+          <h4 class="text-primary fw-bold mb-2">${{ product.price.toFixed(2) }}</h4>
+
+          <!-- Product Description -->
+          <p class="card-text text-muted small flex-grow-1" 
+             style="overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.4;">
+            {{ product.description || 'No description available' }}
+          </p>
+
+          <!-- Stock Info -->
+          <div class="mb-2">
+            <small>
+              <i class="bi bi-box-seam"></i> 
+              <ng-container *ngIf="product.availableQuantity > 0; else outOfStock">
+                <span [class.text-danger]="product.availableQuantity < 10" 
+                      [class.text-success]="product.availableQuantity >= 10">
+                  {{ product.availableQuantity }} in stock
+                </span>
+              </ng-container>
+              <ng-template #outOfStock>
+                <span class="text-danger fw-bold">Out of stock</span>
+              </ng-template>
+            </small>
+          </div>
+
+          <!-- Quantity Selector -->
+          <div class="mb-2" *ngIf="authService.isAuthenticated() && product.availableQuantity > 0">
+            <div class="quantity-wrapper">
+              <button 
+                class="qty-btn qty-minus" 
+                type="button"
+                (click)="decrementQuantity(product)"
+                [disabled]="getProductQuantity(product.productID) <= 1">
+                <i class="bi bi-dash-lg"></i>
+              </button>
+              <div class="qty-display">
+                <input 
+                  type="number" 
+                  class="qty-input" 
+                  [value]="getProductQuantity(product.productID)"
+                  (input)="onQuantityInput(product, $event)"
+                  (blur)="onQuantityBlur(product, $event)"
+                  min="1"
+                  [max]="product.availableQuantity">
+              </div>
+              <button 
+                class="qty-btn qty-plus" 
+                type="button"
+                (click)="incrementQuantity(product)"
+                [disabled]="getProductQuantity(product.productID) >= product.availableQuantity">
+                <i class="bi bi-plus-lg"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Add to Cart Button -->
+          <button 
+            class="btn w-100 mt-auto"
+            [class.btn-primary]="authService.isAuthenticated() && product.availableQuantity > 0"
+            [class.btn-secondary]="!authService.isAuthenticated() || product.availableQuantity === 0"
+            [disabled]="!authService.isAuthenticated() || product.availableQuantity === 0"
+            (click)="addToCart(product)">
+            <span *ngIf="authService.isAuthenticated() && product.availableQuantity > 0">
+              <i class="bi bi-cart-plus"></i> Add to Cart
+            </span>
+            <span *ngIf="authService.isAuthenticated() && product.availableQuantity === 0">
+              <i class="bi bi-x-circle"></i> Out of Stock
+            </span>
+            <span *ngIf="!authService.isAuthenticated()">
+              <i class="bi bi-lock"></i> Login to Add
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

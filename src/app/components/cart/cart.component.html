@@ -1,0 +1,286 @@
+<div class="container py-4">
+  <!-- Toast Notifications -->
+  <div class="position-fixed top-0 end-0 p-3" style="z-index: 11; top: 80px !important;">
+    <!-- Success Toast -->
+    <div class="toast align-items-center text-white bg-success border-0" role="alert" [class.show]="showSuccessToast" #successToast>
+      <div class="d-flex">
+        <div class="toast-body">
+          <i class="bi bi-check-circle-fill me-2"></i>
+          <strong>{{ toastMessage }}</strong>
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="hideToast()"></button>
+      </div>
+    </div>
+    
+    <!-- Error Toast -->
+    <div class="toast align-items-center text-white bg-danger border-0" role="alert" [class.show]="showErrorToast" #errorToast>
+      <div class="d-flex">
+        <div class="toast-body">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          <strong>{{ toastMessage }}</strong>
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="hideToast()"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Continue Shopping Button -->
+  <div class="row mb-3" *ngIf="!isCartEmpty()">
+    <div class="col-12">
+      <button class="btn btn-outline-primary" (click)="continueShopping()">
+        <i class="bi bi-arrow-left"></i> Continue Shopping
+      </button>
+    </div>
+  </div>
+
+  <!-- Page Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="display-5 fw-bold text-primary">
+        <i class="bi bi-cart3"></i> Shopping Cart
+      </h1>
+      <p class="lead text-muted">Review your items and proceed to checkout</p>
+    </div>
+  </div>
+
+  <!-- Empty Cart Message -->
+  <div class="text-center py-5" *ngIf="isCartEmpty()">
+    <i class="bi bi-cart-x display-1 text-muted"></i>
+    <h3 class="mt-4">Your cart is empty</h3>
+    <p class="text-muted">Add some products to get started</p>
+    <button class="btn btn-primary btn-lg mt-3" (click)="continueShopping()">
+      <i class="bi bi-shop"></i> Start Shopping
+    </button>
+  </div>
+
+  <!-- Cart Content -->
+  <div class="row" *ngIf="!isCartEmpty()">
+    <!-- Cart Items -->
+    <div class="col-lg-8 mb-4">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Cart Items ({{ cartSummary?.totalItems }})</h5>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Product</th>
+                  <th class="text-center">Price</th>
+                  <th class="text-center">Quantity</th>
+                  <th class="text-end">Subtotal</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of cartItems">
+                  <!-- Product Info -->
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <img 
+                        [src]="item.productUrl" 
+                        [alt]="item.productName"
+                        class="cart-item-image me-3">
+                      <div>
+                        <h6 class="mb-1">{{ item.productName }}</h6>
+                      </div>
+                    </div>
+                  </td>
+
+                  <!-- Price -->
+                  <td class="text-center align-middle">
+                    <span class="fw-bold text-primary">
+                      ${{ item.price.toFixed(2) }}
+                    </span>
+                  </td>
+
+                  <!-- Quantity Controls -->
+                  <td class="text-center align-middle">
+                    <div class="quantity-wrapper mx-auto">
+                      <button 
+                        class="qty-btn" 
+                        type="button"
+                        (click)="decrementQuantity(item)"
+                        [disabled]="item.quantity <= 1">
+                        <i class="bi bi-dash-lg"></i>
+                      </button>
+                      <div class="qty-display">
+                        <input 
+                          #quantityInput
+                          type="number" 
+                          class="qty-input" 
+                          [value]="item.quantity"
+                          (blur)="onQuantityBlur(item, $event)"
+                          min="1"
+                          [max]="item.availableQuantity || 9999">
+                      </div>
+                      <button 
+                        class="qty-btn" 
+                        type="button"
+                        (click)="incrementQuantity(item)"
+                        [disabled]="isMaxQuantityReached(item)">
+                        <i class="bi bi-plus-lg"></i>
+                      </button>
+                    </div>
+                  </td>
+
+                  <!-- Subtotal -->
+                  <td class="text-end align-middle">
+                    <span class="fw-bold">
+                      ${{ item.totalPrice.toFixed(2) }}
+                    </span>
+                  </td>
+
+                  <!-- Remove Button -->
+                  <td class="text-center align-middle">
+                    <button 
+                      class="btn btn-sm btn-outline-danger" 
+                      (click)="removeItem(item.cartItemID)"
+                      title="Remove item">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm sticky-top" style="top: 20px;">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Order Summary</h5>
+        </div>
+        <div class="card-body">
+          <!-- Summary Details -->
+          <div class="d-flex justify-content-between mb-2">
+            <span>Total Items:</span>
+            <span class="fw-bold">{{ cartSummary?.totalItems }}</span>
+          </div>
+          
+          <div class="d-flex justify-content-between mb-2">
+            <span>Subtotal:</span>
+            <span class="fw-bold">${{ cartSummary?.totalAmount?.toFixed(2) }}</span>
+          </div>
+          
+          <div class="d-flex justify-content-between mb-2">
+            <span>Shipping:</span>
+            <span class="text-success fw-bold">FREE</span>
+          </div>
+          
+          <div class="d-flex justify-content-between mb-2">
+            <span>Tax (10%):</span>
+            <span class="fw-bold">${{ (cartSummary?.totalAmount ?? 0) * 0.10 | number: '1.2-2' }}</span>
+          </div>
+          
+          <hr>
+          
+          <div class="d-flex justify-content-between mb-3">
+            <span class="h5 mb-0">Total:</span>
+            <span class="h5 mb-0 text-primary fw-bold">
+              ${{ (cartSummary?.totalAmount ?? 0) * 1.10 | number: '1.2-2' }}
+            </span>
+          </div>
+
+          <!-- Checkout Button -->
+          <div class="d-grid">
+            <button 
+              class="btn btn-success btn-lg"
+              (click)="showCheckoutConfirmation()"
+              [disabled]="isCartEmpty()">
+              <i class="bi bi-bag-check"></i> Proceed to Checkout
+            </button>
+          </div>
+
+          <!-- Security Badge -->
+          <div class="text-center mt-3">
+            <small class="text-muted">
+              <i class="bi bi-shield-check text-success"></i>
+              Secure Checkout
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Confirmation Modal -->
+  <div class="modal fade" [class.show]="showConfirmModal" [style.display]="showConfirmModal ? 'block' : 'none'" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title">
+            <i class="bi bi-bag-check"></i> Confirm Checkout
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="cancelCheckout()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="text-center mb-3">
+            <i class="bi bi-cart-check display-4 text-success"></i>
+          </div>
+          <h5 class="text-center mb-3">Ready to checkout?</h5>
+          <p class="text-muted text-center">You're about to proceed with {{ cartSummary?.totalItems }} item(s)</p>
+          
+          <div class="alert alert-info">
+            <div class="d-flex justify-content-between">
+              <span><i class="bi bi-info-circle"></i> Subtotal:</span>
+              <strong>${{ cartSummary?.totalAmount ?? 0 | number: '1.2-2' }}</strong>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span>Tax (10%):</span>
+              <strong>${{ (cartSummary?.totalAmount ?? 0) * 0.10 | number: '1.2-2' }}</strong>
+            </div>
+            <hr class="my-2">
+            <div class="d-flex justify-content-between">
+              <span class="fs-5">Total:</span>
+              <strong class="fs-5 text-primary">${{ (cartSummary?.totalAmount ?? 0) * 1.10 | number: '1.2-2' }}</strong>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="cancelCheckout()">
+            <i class="bi bi-x-circle"></i> Cancel
+          </button>
+          <button type="button" class="btn btn-success" (click)="confirmCheckout()">
+            <i class="bi bi-check-circle"></i> Yes, Proceed to Checkout
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade" [class.show]="showConfirmModal" *ngIf="showConfirmModal"></div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal fade" [class.show]="showDeleteModal" [style.display]="showDeleteModal ? 'block' : 'none'" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title">
+            <i class="bi bi-trash"></i> Remove Item
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="cancelRemove()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="text-center mb-3">
+            <i class="bi bi-exclamation-triangle display-4 text-warning"></i>
+          </div>
+          <h5 class="text-center mb-3">Are you sure?</h5>
+          <p class="text-muted text-center">Do you want to remove this item from your cart? This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="cancelRemove()">
+            <i class="bi bi-x-circle"></i> Cancel
+          </button>
+          <button type="button" class="btn btn-danger" (click)="confirmRemove()">
+            <i class="bi bi-trash"></i> Yes, Remove Item
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade" [class.show]="showDeleteModal" *ngIf="showDeleteModal"></div>
+</div>

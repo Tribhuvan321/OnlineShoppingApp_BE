@@ -1,0 +1,16 @@
+footer {
+  margin-top: auto;
+}
+
+footer a:hover {
+  color: #fff !important;
+  text-decoration: underline !important;
+}
+
+footer ul li {
+  margin-bottom: 0.5rem;
+}
+
+footer i {
+  margin-right: 0.5rem;
+}

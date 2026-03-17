@@ -1,0 +1,69 @@
+.card {
+  border: none;
+  border-radius: 10px;
+}
+
+.card-header {
+  border-bottom: 1px solid #dee2e6;
+  padding: 1rem 1.5rem;
+}
+
+.payment-option {
+  padding: 1rem;
+  border: 2px solid #dee2e6;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.payment-option:hover {
+  border-color: #0d6efd;
+  background-color: #f8f9fa;
+}
+
+.payment-option input[type="radio"]:checked + label {
+  color: #0d6efd;
+  font-weight: 600;
+}
+
+.payment-option input[type="radio"]:checked {
+  border-color: #0d6efd;
+}
+
+.form-check-input:checked {
+  background-color: #0d6efd;
+  border-color: #0d6efd;
+}
+
+.order-item {
+  padding: 0.5rem 0;
+  border-bottom: 1px dotted #dee2e6;
+}
+
+.order-item:last-child {
+  border-bottom: none;
+}
+
+hr {
+  margin: 1rem 0;
+  border-top: 2px solid #dee2e6;
+}
+
+.sticky-top {
+  z-index: 1020;
+}
+
+.invalid-feedback {
+  display: block;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}
+
+.btn {
+  transition: all 0.3s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
